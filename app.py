@@ -11,7 +11,7 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    if os.environ.get("RENDER") and app.config["SECRET_KEY"] == "dev-only-change-me":
+    if (os.environ.get("RENDER") or os.environ.get("VERCEL")) and app.config["SECRET_KEY"] == "dev-only-change-me":
         raise RuntimeError("Set the SECRET_KEY environment variable before deploying.")
 
     db.init_app(app)
@@ -73,5 +73,7 @@ def create_app(config_class=Config):
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    create_app().run(debug=True, port=5000)
+    app.run(debug=True, port=5000)

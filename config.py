@@ -12,9 +12,7 @@ def _database_url():
         return "sqlite:///" + os.path.join(basedir, "campus.db")
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
-            # name the psycopg2 driver explicitly: newer SQLAlchemy defaults to psycopg 3
             url = "postgresql+psycopg2://" + url[len(prefix):]
-            break
     return url
 
 
@@ -25,4 +23,4 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = bool(os.environ.get("RENDER"))  # Render serves over HTTPS
+    SESSION_COOKIE_SECURE = bool(os.environ.get("RENDER") or os.environ.get("VERCEL"))
